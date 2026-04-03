@@ -35,3 +35,8 @@ dist/
 
 # Logs
 *.log
+
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/.terraform.lock.hcl
