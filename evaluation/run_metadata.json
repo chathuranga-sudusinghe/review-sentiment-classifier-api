@@ -1,0 +1,50 @@
+{
+  "created_at_utc": "2026-07-20T15:06:39.640094+00:00",
+  "dataset_name": "imdb_reviews",
+  "split_sizes": {
+    "train": 7000,
+    "validation": 1500,
+    "test": 1500
+  },
+  "class_counts": {
+    "train": {
+      "negative": 3500,
+      "positive": 3500
+    },
+    "validation": {
+      "negative": 750,
+      "positive": 750
+    },
+    "test": {
+      "negative": 750,
+      "positive": 750
+    }
+  },
+  "random_seed": 42,
+  "versions": {
+    "tensorflow": "2.17.0",
+    "scikit_learn": "1.5.1",
+    "numpy": "1.26.4"
+  },
+  "cnn_parameter_count": 334465,
+  "training_configuration": {
+    "baseline": {
+      "vectorizer": "TfidfVectorizer",
+      "max_features": 5000,
+      "ngram_range": [
+        1,
+        2
+      ],
+      "sublinear_tf": true,
+      "classifier": "LogisticRegression",
+      "max_iter": 1000
+    },
+    "cnn": {
+      "vocabulary_size": 5000,
+      "maximum_sequence_length": 100,
+      "embedding_dimension": 64,
+      "epochs": 5,
+      "batch_size": 16
+    }
+  }
+}
