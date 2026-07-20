@@ -1,0 +1,5 @@
+model,actual_label,predicted_negative,predicted_positive
+tfidf_logistic_regression,negative,645,105
+tfidf_logistic_regression,positive,83,667
+cnn,negative,552,198
+cnn,positive,122,628
