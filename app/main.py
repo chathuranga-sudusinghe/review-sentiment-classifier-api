@@ -4,7 +4,7 @@ import logging
 
 from fastapi import FastAPI, HTTPException
 
-from app.predictor import predictor
+from app.predictor import EmptyTextError, predictor
 from app.schemas import PredictionRequest, PredictionResponse
 
 # ---------------------------------------------------------
@@ -56,9 +56,15 @@ def predict_sentiment(request: PredictionRequest) -> PredictionResponse: # predi
             probability=result["probability"],
         )
 
+    except EmptyTextError as exc:
+        logger.info("Prediction rejected: %s", exc)
+        raise HTTPException(
+            status_code=422,
+            detail="Review text contains no usable content.",
+        ) from exc
     except Exception as exc:
         logger.exception("Prediction failed.")
         raise HTTPException(
             status_code=500,
-            detail=f"Prediction failed: {str(exc)}",
+            detail="Prediction service failed.",
         ) from exc
