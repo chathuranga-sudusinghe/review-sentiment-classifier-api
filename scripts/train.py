@@ -2,8 +2,13 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import pickle
 from pathlib import Path
+
+# Configure device visibility before TensorFlow is imported, including through
+# scripts.data_pipeline.
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 
 import numpy as np
 import pandas as pd
@@ -108,6 +113,7 @@ def main() -> None:
     """
     Run the full training pipeline.
     """
+    logger.info("Training configured to use CPU only.")
     logger.info("Starting training pipeline...")
     set_global_seed(SEED)
     train_data, validation_data, test_data = load_imdb_splits(seed=SEED)
