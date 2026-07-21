@@ -12,9 +12,9 @@ from sklearn.linear_model import LogisticRegression
 logger = logging.getLogger(__name__)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-CANDIDATES_DIR = PROJECT_ROOT / "evaluation" / "candidates"
-VECTORIZER_PATH = CANDIDATES_DIR / "tfidf_vectorizer.pkl"
-MODEL_PATH = CANDIDATES_DIR / "logistic_regression.pkl"
+PRODUCTION_ARTIFACTS_DIR = PROJECT_ROOT / "artifacts" / "production"
+VECTORIZER_PATH = PRODUCTION_ARTIFACTS_DIR / "tfidf_vectorizer.pkl"
+MODEL_PATH = PRODUCTION_ARTIFACTS_DIR / "logistic_regression.pkl"
 
 
 class ArtifactLoadError(RuntimeError):
@@ -71,7 +71,7 @@ class SentimentPredictor:
                 f"Required sentiment artifacts are missing: {missing_names}"
             )
 
-        logger.info("Loading evaluated sentiment artifacts...")
+        logger.info("Loading production sentiment artifacts...")
         vectorizer = self._load_pickle(self.vectorizer_path)
         model = self._load_pickle(self.model_path)
 
@@ -102,7 +102,7 @@ class SentimentPredictor:
         self.vectorizer = vectorizer
         self.model = model
         self.positive_class_index = int(positive_indices[0])
-        logger.info("Evaluated sentiment artifacts loaded successfully.")
+        logger.info("Production sentiment artifacts loaded successfully.")
 
     def predict(self, text: str) -> dict[str, float | str]:
         """Predict sentiment using positive-class probability."""

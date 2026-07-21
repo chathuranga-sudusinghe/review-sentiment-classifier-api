@@ -10,7 +10,10 @@ from sklearn.linear_model import LogisticRegression
 from app.predictor import (
     ArtifactLoadError,
     EmptyTextError,
+    MODEL_PATH,
+    PRODUCTION_ARTIFACTS_DIR,
     SentimentPredictor,
+    VECTORIZER_PATH,
     clean_text,
 )
 
@@ -68,11 +71,38 @@ def test_predictor_uses_training_preprocessing(predictor_artifacts) -> None:
         predictor.predict("<br /> !!!")
 
 
-def test_missing_artifact_is_reported(tmp_path) -> None:
+def test_default_predictor_uses_only_production_artifact_paths(monkeypatch) -> None:
+    candidate_directory = (
+        PRODUCTION_ARTIFACTS_DIR.parents[1] / "evaluation" / "candidates"
+    )
+    original_is_file = type(VECTORIZER_PATH).is_file
+    checked_paths = []
+
+    def guarded_is_file(path):
+        assert candidate_directory not in path.parents
+        checked_paths.append(path)
+        return original_is_file(path)
+
+    monkeypatch.setattr(type(VECTORIZER_PATH), "is_file", guarded_is_file)
+
+    predictor = SentimentPredictor()
+    result = predictor.predict("A wonderful and enjoyable film.")
+
+    assert VECTORIZER_PATH == PRODUCTION_ARTIFACTS_DIR / "tfidf_vectorizer.pkl"
+    assert MODEL_PATH == PRODUCTION_ARTIFACTS_DIR / "logistic_regression.pkl"
+    assert checked_paths == [VECTORIZER_PATH, MODEL_PATH]
+    assert predictor.vectorizer_path == VECTORIZER_PATH
+    assert predictor.model_path == MODEL_PATH
+    assert 0.0 <= result["probability"] <= 1.0
+
+
+def test_missing_production_artifacts_are_reported(tmp_path) -> None:
+    production_directory = tmp_path / "artifacts" / "production"
+
     with pytest.raises(FileNotFoundError, match="Required sentiment artifacts"):
         SentimentPredictor(
-            tmp_path / "missing-vectorizer.pkl",
-            tmp_path / "missing-model.pkl",
+            production_directory / "tfidf_vectorizer.pkl",
+            production_directory / "logistic_regression.pkl",
         )
 
 
