@@ -32,3 +32,9 @@ class PredictionResponse(BaseModel): # output data schema for the prediction end
         le=1.0,
         description="Prediction confidence score",
     )
+    probability: float = Field(
+        ...,
+        ge=0.0,
+        le=1.0,
+        description="Predicted probability of positive sentiment",
+    )
